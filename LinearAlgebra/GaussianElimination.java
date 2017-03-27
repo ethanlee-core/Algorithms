@@ -14,6 +14,7 @@ class GaussianElimination {
   // will be stored on the rightmost column after the algorithm is done.
   // NOTE: make sure your matrix is consistent and does not have multiple
   // solutions before you solve the system if you want a unique valid answer.
+  // Time Complexity: O(r²c)
   static void solve(double[][] augmentedMatrix) {
     int nRows = augmentedMatrix.length, nCols = augmentedMatrix[0].length, lead = 0;
     for (int r = 0; r < nRows; r++) {
