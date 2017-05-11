@@ -18,7 +18,7 @@ public class DepthFirstSearchAdjacencyListRecursive {
   
   // Perform a depth first search on the graph counting
   // the number of nodes traversed starting at some position
-  static long dfs(int at, boolean[] visited, Map<Integer,List<Edge>> graph) {
+  static long dfs(int at, boolean[] visited, Map <Integer,List<Edge>> graph) {
     
     // We have already visited this node
     if (visited[at]) return 0L;
@@ -43,7 +43,7 @@ public class DepthFirstSearchAdjacencyListRecursive {
   public static void main(String[] args) {
     
     // Create a fully connected graph
-    int numNodes = 4;
+    int numNodes = 5;
     Map <Integer, List<Edge>> graph = new HashMap<>();
     addDirectedEdge(graph, 0, 1, 4);
     addDirectedEdge(graph, 0, 2, 5);
@@ -53,8 +53,12 @@ public class DepthFirstSearchAdjacencyListRecursive {
     addDirectedEdge(graph, 2, 2, 10); // Self loop
 
     long nodeCount = dfs(0, new boolean[numNodes], graph);
-    System.out.println("DFS node count: " + nodeCount);
-    if (nodeCount != numNodes) System.err.println("Error with DFS");
+    System.out.println("DFS node count starting at node 0: " + nodeCount);
+    if (nodeCount != 4) System.err.println("Error with DFS");
+
+    nodeCount = dfs(4, new boolean[numNodes], graph);
+    System.out.println("DFS node count starting at node 4: " + nodeCount);
+    if (nodeCount != 1) System.err.println("Error with DFS");
 
   }
 
