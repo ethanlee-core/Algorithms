@@ -8,6 +8,10 @@ import java.util.Random;
 
 public class BubbleSort {
 
+  // Sort the array using bubble sort. The idea behind
+  // bubble sort is to look for adjacent indexes which 
+  // are out of place and interchange their elements 
+  // until the entire array is sorted.
   public static void bubbleSort(int [] ar) {
 
     if (ar == null) return;
@@ -19,8 +23,6 @@ public class BubbleSort {
       
       sorted = true;
 
-      // Look for adjacent element which are out of 
-      // place and interchange their elements
       for(int i = 1; i < N; i++) {
         if (ar[i] < ar[i-1]) {
           swap(ar, i-1, i);
@@ -62,7 +64,8 @@ public class BubbleSort {
       java.util.Arrays.sort(arrayCopy);
 
       if (!java.util.Arrays.equals(array, arrayCopy))
-          System.out.println();
+        System.out.println("ERROR");
+      
     }
   }
 
