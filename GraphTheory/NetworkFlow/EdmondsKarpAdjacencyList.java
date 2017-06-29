@@ -1,3 +1,13 @@
+/**
+ * An implementation of the Edmonds-Karp algorithm which is essentially
+ * Ford-Fulkerson with a BFS as a method of finding augmenting paths. 
+ * This Edmonds-Karp algorithm will allow you to find the max flow through
+ * a directed graph and the min cut as a byproduct. 
+ *
+ * Time Complexity: O(VE^2)
+ * 
+ * @author William Fiset, william.alexandre.fiset@gmail.com
+ **/
 
 import java.util.*;
 
@@ -34,16 +44,20 @@ public class EdmondsKarpAdjacencyList {
     graph[to].add(e2);
   }
 
+  // Run Edmonds-Karp and return the max flow from the source to the 
+  // sink node. You can modify this algorithm to return the min cut.
   public static int edmondsKarp(List<Edge>[] graph, int source, int sink) {
 
     int n = graph.length;
-    int [] visited = new int[n];
+
     boolean [] minCut = new boolean[n];
+    boolean [] visited = new boolean[n];
 
     for (int maxFlow = 0;;) {
 
       // Try to find an augmenting path from source to sink
       int flow = bfs(graph, visited, source, sink);
+      Arrays.fill(visited, false);
       visitedToken++;
 
       maxFlow += flow;
@@ -55,7 +69,7 @@ public class EdmondsKarpAdjacencyList {
         // of the cut are marked as true and those on the "RIGHT SIDE" of the cut
         // are marked as false. This finds all the nodes which participated in the
         // last (failed) attempt to find an augmenting path from the source to 
-        // the sink in the DFS phase.
+        // the sink in the BFS phase.
         // for(int i = 0; i < n; i++)
         //   if (visited[i] == visitedToken-1)
         //     minCut[i] = true;
@@ -66,13 +80,14 @@ public class EdmondsKarpAdjacencyList {
     }
   }
 
-  private static int bfs(List<Edge>[] graph, int[] visited, int source, int sink) {
+  private static int bfs(List<Edge>[] graph, boolean[] visited, int source, int sink) {
 
     int n = graph.length;
-    Edge[] prev = new Edge[n]; // Optimize and only declare once
+    Edge [] prev = new Edge[n];
 
-    Queue <Integer> q = new ArrayDeque<>();
-    visited[source] = visitedToken;
+    // The queue can be optimized to use a faster queue
+    Queue <Integer> q = new ArrayDeque<>(n);
+    visited[source] = true;
     q.offer(source);
 
     // Perform BFS from source to sink
@@ -81,10 +96,9 @@ public class EdmondsKarpAdjacencyList {
       int node = q.poll();
       if (node == sink) break;
 
-      List <Edge> edges = graph[node];
-      for (Edge edge : edges) {
-        if (visited[edge.to] != visitedToken && edge.capacity > 0) {
-          visited[edge.to] = visitedToken;
+      for (Edge edge : graph[node]) {
+        if (!visited[edge.to] && edge.capacity > 0) {
+          visited[edge.to] = true;
           prev[edge.to] = edge;
           q.offer(edge.to);
         }
@@ -99,8 +113,7 @@ public class EdmondsKarpAdjacencyList {
 
     // Find augmented path and bottle neck
     for(Edge edge = prev[sink]; edge != null; edge = prev[edge.from])
-      if (edge.capacity < bottleNeck)
-        bottleNeck = edge.capacity;
+      bottleNeck = Math.min(bottleNeck, edge.capacity);
 
     // Retrace augmented path and update edges
     for(Edge edge = prev[sink]; edge != null; edge = prev[edge.from]) {
