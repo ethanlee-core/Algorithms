@@ -2,6 +2,8 @@
  * This algorithm cuts a convex polygon with a line segment
  * and returns the two resulting pieces. 
  *
+ * Time Complexity: O(n)
+ *
  * @author Finn Lidbetter
  **/
 
