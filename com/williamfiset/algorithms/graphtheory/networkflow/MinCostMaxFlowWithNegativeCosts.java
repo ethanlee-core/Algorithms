@@ -31,8 +31,8 @@ public class MinCostMaxFlowWithNegativeCosts {
   private boolean solved;
 
   // Outputs
-  private int maxFlow;
-  private int minCost;
+  private long maxFlow;
+  private long minCost;
   private List<List<Edge>> graph;
 
   /**
@@ -85,13 +85,13 @@ public class MinCostMaxFlowWithNegativeCosts {
   }
 
   // Returns the maximum flow from the source to the sink.
-  public int getMaxFlow() {
+  public long getMaxFlow() {
     solve();
     return maxFlow;
   }
 
   // Returns the minimum cost that achieves the maximum flow.
-  public int getMinCost() {
+  public long getMinCost() {
     solve();
     return minCost;
   }
