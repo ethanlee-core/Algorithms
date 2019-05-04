@@ -10,7 +10,7 @@ package com.williamfiset.algorithms.dp;
 
 public class LongestCommonSubsequence {
 
-  // Returns a non unique Longest Common Substring
+  // Returns a non unique Longest Common Subsequence
   // between the strings str1 and str2 in O(nm)
   public static String lcs(char[] A, char[] B) {
 
