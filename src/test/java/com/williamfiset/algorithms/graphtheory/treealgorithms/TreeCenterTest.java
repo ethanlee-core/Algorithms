@@ -16,11 +16,6 @@ import org.junit.*;
 public class TreeCenterTest {
 
   @Test
-  public void emptyTreeThrowsException() {
-    assertThat(createEmptyTree(0)).isEmpty();
-  }
-
-  @Test
   public void simpleTest1() {
     List<List<Integer>> graph = createEmptyTree(9);
     addUndirectedEdge(graph, 0, 1);
@@ -73,5 +68,34 @@ public class TreeCenterTest {
     addUndirectedEdge(graph, 4, 5);
     addUndirectedEdge(graph, 4, 6);
     assertThat(findTreeCenters(graph)).containsExactly(2, 3);
+  }
+
+  @Test
+  public void testTreeCenterVsOtherImpl() {
+    for (int n = 1; n < 500; n++) {
+      for (int loops = 0; loops < 100; loops++) {
+        List<List<Integer>> tree = generateRandomTree(n);
+
+        List<Integer> impl1 = findTreeCenters(tree);
+        List<Integer> impl2 =
+            com.williamfiset.algorithms.graphtheory.treealgorithms.TreeCenterLongestPathImpl
+                .findTreeCenters(tree);
+
+        assertThat(impl1).containsExactlyElementsIn(impl2);
+      }
+    }
+  }
+
+  public static List<List<Integer>> generateRandomTree(int n) {
+    List<Integer> nodes = new ArrayList<>();
+    nodes.add(0);
+
+    List<List<Integer>> g = createEmptyTree(n);
+    for (int nextNode = 1; nodes.size() != n; nextNode++) {
+      int randomNode = nodes.get((int) (Math.random() * nodes.size()));
+      addUndirectedEdge(g, randomNode, nextNode);
+      nodes.add(nextNode);
+    }
+    return g;
   }
 }
