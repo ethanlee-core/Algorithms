@@ -96,10 +96,6 @@ public class LowestCommonAncestor {
     return count > 0;
   }
 
-  private static boolean match(TreeNode node, int id1, int id2) {
-    return node != null && (node.id() == id1 || node.id() == id2);
-  }
-
   /* Graph/Tree creation helper methods. */
 
   // Create a graph as a adjacency list with 'n' nodes.
