@@ -87,6 +87,7 @@ public class RangeQueryPointUpdateSegmentTree {
     int N = 4 * n;
 
     t = new long[N];
+    lazy = new long[N];
 
     // Select the specified combination function
     if (segmentCombinationFunction == SegmentCombinationFn.SUM) {
@@ -221,7 +222,7 @@ public class RangeQueryPointUpdateSegmentTree {
   }
 
   /**
-   * Update a point value to a new value and update all affected segments.
+   * Update a point value to a new value and update all affected segments, O(log(n))
    *
    * <p>Do this by performing a binary search to find the interval containing the point, then update
    * the leaf segment with the new value, and re-compute all affected segment values on the
