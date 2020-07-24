@@ -23,6 +23,7 @@ public class SumQueryAssignUpdateSegmentTree {
   // when doing range updates.
   private Long[] lazy;
 
+  // Sum function
   private Long function(Long a, Long b) {
     if (a == null && b == null) return null;
     if (a == null) return b;
