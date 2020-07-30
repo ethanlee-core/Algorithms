@@ -23,12 +23,17 @@ public class SumQueryAssignUpdateSegmentTree {
   // when doing range updates.
   private Long[] lazy;
 
-  // Sum function
-  private Long function(Long a, Long b) {
+  private Long sumCombinationFn(Long a, Long b) {
     if (a == null && b == null) return null;
     if (a == null) return b;
     if (b == null) return a;
     return a + b;
+  }
+
+  // Return the segment value if `x` was added to every element in the segment [tl, tr]
+  // during an assign update.
+  private Long sumRangeUpdateAssignFn(long base, int tl, int tr, long x) {
+    return (tr - tl + 1) * x;
   }
 
   public SumQueryAssignUpdateSegmentTree(long[] values) {
@@ -68,7 +73,7 @@ public class SumQueryAssignUpdateSegmentTree {
     buildSegmentTree(2 * i + 1, tl, tm, values);
     buildSegmentTree(2 * i + 2, tm + 1, tr, values);
 
-    t[i] = function(t[2 * i + 1], t[2 * i + 2]);
+    t[i] = sumCombinationFn(t[2 * i + 1], t[2 * i + 2]);
   }
 
   /**
@@ -104,7 +109,7 @@ public class SumQueryAssignUpdateSegmentTree {
     // Instead of checking if [tl, tm] overlaps [l, r] and [tm+1, tr] overlaps
     // [l, r], simply recurse on both segments and let the base case return the
     // default value for invalid intervals.
-    return function(
+    return sumCombinationFn(
         rangeQuery1(2 * i + 1, tl, tm, l, Math.min(tm, r)),
         rangeQuery1(2 * i + 2, tm + 1, tr, Math.max(l, tm + 1), r));
   }
@@ -113,17 +118,25 @@ public class SumQueryAssignUpdateSegmentTree {
     rangeUpdate1(0, 0, n - 1, l, r, x);
   }
 
+  // TODO(william): cleanup this function
+  private Long assignFunction(Long a, Long b) {
+    return b;
+  }
+
+  private void propagateLazy(int i, int tl, int tr, long val) {
+    // Ignore leaf segments
+    if (tl == tr) return;
+    lazy[2 * i + 1] = assignFunction(/*unused*/ 0L, val);
+    lazy[2 * i + 2] = assignFunction(/*unused*/ 0L, val);
+  }
+
   private void propagate1(int i, int tl, int tr) {
     // Check for default value because you don't want to assign to the lazy
     // value if it's the default value.
     if (lazy[i] != null) {
-      long rangeSum = (tr - tl + 1) * lazy[i];
-      t[i] = rangeSum;
+      t[i] = sumRangeUpdateAssignFn(/*unused*/ 0L, tl, tr, lazy[i]);
       // Push delta to left/right segments for non-leaf nodes
-      if (tl != tr) {
-        lazy[2 * i + 1] = lazy[i];
-        lazy[2 * i + 2] = lazy[i];
-      }
+      propagateLazy(i, tl, tr, lazy[i]);
       lazy[i] = null;
     }
   }
@@ -135,13 +148,8 @@ public class SumQueryAssignUpdateSegmentTree {
     }
 
     if (tl == l && tr == r) {
-      long rangeSum = (tr - tl + 1) * x;
-      t[i] = rangeSum;
-      if (tl != tr) {
-        lazy[2 * i + 1] = x;
-        lazy[2 * i + 2] = x;
-      }
-      lazy[i] = null; // TODO(william): confirm if this is needed?
+      t[i] = sumRangeUpdateAssignFn(/*unused*/ 0L, tl, tr, x);
+      propagateLazy(i, tl, tr, x);
     } else {
       int tm = (tl + tr) / 2;
       // Instead of checking if [tl, tm] overlaps [l, r] and [tm+1, tr] overlaps
@@ -150,7 +158,7 @@ public class SumQueryAssignUpdateSegmentTree {
       rangeUpdate1(2 * i + 1, tl, tm, l, Math.min(tm, r), x);
       rangeUpdate1(2 * i + 2, tm + 1, tr, Math.max(l, tm + 1), r, x);
 
-      t[i] = function(t[2 * i + 1], t[2 * i + 2]);
+      t[i] = sumCombinationFn(t[2 * i + 1], t[2 * i + 2]);
     }
   }
 
